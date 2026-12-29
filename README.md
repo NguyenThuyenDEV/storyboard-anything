@@ -125,7 +125,7 @@ node --test tests/*.test.mjs
 - The safe margins come from one measurement on Facebook and cautious choices for the rest ([details](skills/storyboard-anything/references/platform-presets.md)). Look at your first upload on a phone.
 - `reels` is an export size. Nothing here uploads to Instagram or any other platform.
 - Text uses the fonts on your machine, so line breaks can differ between computers. The checks run on what your machine really draws.
-- Built and tested on Windows. The CI file covers Linux but has not run yet; macOS is untested.
+- Built on Windows. The automated tests also pass on Linux with Node 22 and 24; macOS is untested.
 - It cannot tell whether your facts are right or your video is interesting.
 
 ## Built with
