@@ -1,0 +1,20 @@
+# storyboard-anything
+
+> Agent skill (Agent Skills format, MIT) and Node command line tool that turns a JSON storyboard into a short explainer video (9:16, 4:5, 1:1, 16:9) with captions, and refuses to render unreadable text or numbers without a source. Also checks any finished video for flashes, black frames, empty first frame and loudness.
+
+## Use
+
+- [SKILL.md](skills/storyboard-anything/SKILL.md): steps for an agent
+- [Storyboard format](skills/storyboard-anything/references/storyboard-format.md): all scene types and fields
+- [Writing and motion](skills/storyboard-anything/references/writing.md): openings, pacing
+- [Checks](skills/storyboard-anything/references/checks.md): each error and its fix
+- [Sizes and margins](skills/storyboard-anything/references/platform-presets.md): presets, and how sure the margins are
+- [Voice and music](skills/storyboard-anything/references/sound.md): bring your own audio
+
+- [Smallest complete storyboard](skills/storyboard-anything/assets/example.json)
+
+## Examples
+
+- [silent-k.json](examples/silent-k.json): pronunciation lesson
+- [planet-sizes.json](examples/planet-sizes.json): bar chart and number with sources
+- [how-it-works.json](examples/how-it-works.json): code, steps and chat

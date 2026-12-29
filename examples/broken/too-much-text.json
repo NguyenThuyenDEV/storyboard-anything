@@ -1,0 +1,13 @@
+{
+  "preset": "square",
+  "scenes": [
+    { "type": "hook", "text": "Six tips for *better sleep*" },
+    { "type": "list", "title": "Read all of these in four seconds", "items": [
+      "Go to bed at the same time every day, including weekends and holidays",
+      "Keep the room dark, quiet and a little cooler than the rest of the home",
+      "Put the phone in another room at least half an hour before you lie down",
+      "Avoid coffee in the afternoon, and count tea, cola and chocolate as well",
+      "Get outside in daylight in the morning, even when the sky is cloudy",
+      "If you cannot sleep, get up and do something calm until you feel sleepy" ], "seconds": 4 }
+  ]
+}

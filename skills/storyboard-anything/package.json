@@ -1,0 +1,17 @@
+{
+  "name": "storyboard-anything",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Turn a storyboard JSON file into a checked vertical video.",
+  "license": "MIT",
+  "type": "module",
+  "engines": {
+    "node": ">=22.12"
+  },
+  "bin": {
+    "storyboard": "scripts/storyboard.mjs"
+  },
+  "dependencies": {
+    "puppeteer-core": "^26.3.0"
+  }
+}

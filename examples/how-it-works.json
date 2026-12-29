@@ -1,0 +1,11 @@
+{
+  "preset": "square",
+  "theme": "mint",
+  "scenes": [
+    { "type": "hook", "text": "One JSON file. *One finished video.*", "seconds": 2.6 },
+    { "type": "code", "title": "Build it", "lines": ["$ storyboard.mjs build talk.json", "ok video.mp4", "ok cover.png", "ok captions.srt"], "seconds": 3.6 },
+    { "type": "steps", "title": "What happens", "items": ["Checks your text", "Measures the layout", "Renders the frames", "Checks the file"], "seconds": 4.6 },
+    { "type": "chat", "title": "When it says no", "messages": [ { "from": "me", "text": "Add 40 more words here." }, { "from": "them", "text": "Too much text for the scene. Cut words or split it." } ], "seconds": 4.6 },
+    { "type": "end", "pop": true, "text": "Broken videos stay on your disk.", "action": "Not on your channel", "seconds": 3 }
+  ]
+}

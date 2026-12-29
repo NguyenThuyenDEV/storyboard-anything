@@ -1,0 +1,12 @@
+{
+  "preset": "reels",
+  "theme": "night",
+  "scenes": [
+    { "type": "hook", "text": "How many Earths fit across *Jupiter?*", "say": "Guess before the bars appear.", "seconds": 3 },
+    { "type": "bars", "title": "Radius in km", "bars": [
+      { "label": "Mars", "value": 3390 }, { "label": "Earth", "value": 6371 }, { "label": "Saturn", "value": 58232 }, { "label": "Jupiter", "value": 69911 } ],
+      "source": "NASA Science, planet facts", "say": "Mars, Earth, Saturn, and then Jupiter, almost seventy thousand kilometers.", "seconds": 5.4 },
+    { "type": "stat", "pop": true, "value": 11, "label": "Earths side by side", "source": "NASA Science, planet facts", "say": "Eleven Earths, side by side, about span it.", "seconds": 3.6 },
+    { "type": "end", "text": "Did you guess *eleven?*", "action": "Your first guess?", "say": "Be honest. What was your first guess?", "seconds": 3 }
+  ]
+}

@@ -1,0 +1,12 @@
+{
+  "preset": "shorts",
+  "theme": "paper",
+  "scenes": [
+    { "type": "hook", "kicker": "Say it out loud", "text": "You read this letter. *Nobody says it.*", "say": "Three everyday words, one letter you never say.", "seconds": 3.6 },
+    { "type": "word", "word": "knock", "silent": [0], "sounds": "nok", "note": "Knock on the door.", "say": "Knock. The K is silent. Say nok.", "seconds": 4 },
+    { "type": "word", "word": "knee", "silent": [0], "sounds": "nee", "note": "My knee hurts.", "say": "Knee. Not kuh-nee. Say nee.", "seconds": 3.8 },
+    { "type": "word", "word": "knife", "silent": [0], "sounds": "nife", "note": "Pass me the knife.", "say": "Knife. Same rule. Say nife.", "seconds": 3.8 },
+    { "type": "compare", "pop": true, "title": "One rule", "wrong": "kuh-nok", "right": "nok", "note": "At the start of a word, KN sounds like N.", "say": "When a word starts with K N, start with N.", "seconds": 4.4 },
+    { "type": "end", "text": "Now say: *knit*", "action": "K or no K?", "say": "Your turn. Knit. Do you hear a K?", "seconds": 3.6 }
+  ]
+}

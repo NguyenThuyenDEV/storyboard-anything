@@ -1,0 +1,6 @@
+{
+  "scenes": [
+    { "type": "hook", "text": "Most people get this *wrong*" },
+    { "type": "stat", "value": 90, "suffix": "%", "label": "of people fail this test" }
+  ]
+}

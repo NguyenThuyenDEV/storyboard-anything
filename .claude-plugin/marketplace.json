@@ -1,0 +1,12 @@
+{
+  "name": "storyboard-anything",
+  "description": "A skill for making and checking short explainer videos.",
+  "owner": { "name": "storyboard-anything contributors" },
+  "plugins": [
+    {
+      "name": "storyboard-anything",
+      "source": "./",
+      "description": "Storyboard file in, checked short video out."
+    }
+  ]
+}
