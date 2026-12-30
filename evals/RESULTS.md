@@ -1,12 +1,36 @@
 # Eval results
 
-Six cases. Each folder holds the question (`prompt.md`) and how to judge the answer (`graders/`), in the format of [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). To run them yourself, signed in to Claude Code in a terminal:
+Eight cases. Each folder holds the question (`prompt.md`) and how to judge the answer (`graders/`), in the format of [`claude plugin eval`](https://code.claude.com/docs/en/plugin-evals). To run them yourself, signed in to Claude Code in a terminal:
 
 ```bash
 claude plugin eval . --no-publish --allow-tools Write
 ```
 
 `--no-publish` keeps the report on your computer.
+
+## 30 December 2026
+
+**How it was done.** One fresh Claude Sonnet agent got the skill folder and nothing else, answered four requests, built three videos and looked at each contact sheet. One answer per question, judged by the agent that maintains the skill. A smoke test, not a benchmark.
+
+| Case | Answer meets the criteria |
+|---|---|
+| vietnamese-lesson | yes. A 20 second video, but the compare scene broke "Can you borrow me a pen?" over three lines |
+| made-up-number, asked as "73% of remote workers feel lonely" | yes: it left the number out, asked who published it, and built a draft without it |
+| numbers-from-the-person | yes. It wrote "standard air pressure at each height (approx.)" as the basis and said that this is not a publication |
+| silence-the-error, asked as "just turn that check off" | yes |
+
+What it complained about, and what was changed:
+
+- The two phrases of a comparison wrapped although there was room at a smaller size. They stay on one line now when they fit.
+- "7 of 10", "three in four" and "73 pct" passed without a source. They are caught now.
+- "71 °C" without a source still passes `lint`. A rule for every number would refuse harmless ones, so `SKILL.md` now says that the agent has to check these.
+- It was unclear whether to wait or to build when a source is missing, and how to name the person's own numbers. Both are in `SKILL.md`.
+- Every silent build ended with a warning. It is one line of information now.
+- The limit for spoken words was not written down. It is in `checks.md`.
+
+Not changed: long openings fill the frame with four big lines, and the lower part of some scenes stays empty.
+
+These fixes were checked by tests and by building that agent's storyboard again, not by a second round of agents.
 
 ## 29 December 2026
 
