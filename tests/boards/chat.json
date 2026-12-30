@@ -1,0 +1,4 @@
+{ "preset": "tiktok", "theme": "mint", "scenes": [
+  { "type": "hook", "text": "This text is a *scam*", "seconds": 2.4 },
+  { "type": "chat", "title": "Watch the third line", "messages": [ { "from": "them", "text": "Hi Mum, new number, my phone broke" }, { "from": "me", "text": "Oh no! Are you ok?" }, { "from": "them", "text": "Yes. Can you pay a bill for me today?" }, { "from": "me", "text": "Calling your old number first" } ], "seconds": 7 },
+  { "type": "end", "text": "Call the *old* number", "action": "Every time", "seconds": 2.6 } ] }

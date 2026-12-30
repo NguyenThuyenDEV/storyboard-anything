@@ -1,0 +1,1 @@
+{ "scenes": [ { "type": "hook", "text": "People *forget* names" }, { "type": "bars", "title": "Who forgets", "bars": [ { "label": "Adults", "value": 83 }, { "label": "Teens", "value": 40 } ] } ] }

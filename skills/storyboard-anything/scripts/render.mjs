@@ -38,8 +38,19 @@ export async function withPage(file, format, use) {
     await page.evaluate(() => window.ready);
     return await use(page);
   } finally {
-    await browser.close();
+    await close(browser);
   }
+}
+
+/** Let Chrome quit by itself. puppeteer kills it after 5 seconds, and on a busy Windows machine that prints "ERROR: The process ... could not be terminated". */
+async function close(browser) {
+  const chrome = browser.process();
+  if (chrome && chrome.exitCode === null && chrome.signalCode === null) {
+    const gone = once(chrome, 'exit', { signal: AbortSignal.timeout(30_000) }).catch(() => {});
+    await browser.target().createCDPSession().then((cdp) => cdp.send('Browser.close')).catch(() => {});
+    await gone;
+  }
+  await browser.close();
 }
 
 const BT709 = ['-colorspace', 'bt709', '-color_primaries', 'bt709', '-color_trc', 'bt709', '-color_range', 'tv'];

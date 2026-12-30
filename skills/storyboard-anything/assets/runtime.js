@@ -9,15 +9,17 @@
   for (const [k, v] of Object.entries(vars)) root.style.setProperty(`--${k}`, `${v}px`);
   root.style.setProperty('--font', `${B.font ? `"${B.font}",` : ''}Inter,"Segoe UI","Helvetica Neue",Arial,"Noto Sans",sans-serif`);
 
+  const LABELS = { en: ['Source', 'say'], vi: ['Nguồn', 'đọc là'], es: ['Fuente', 'se dice'], fr: ['Source', 'se dit'], de: ['Quelle', 'sprich'], pt: ['Fonte', 'diga'], id: ['Sumber', 'baca'] };
+  const [SOURCE, SAY] = LABELS[B.lang.split('-')[0]] ?? LABELS.en;
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
   const rich = (s) => esc(s).replace(/\*([^*]+)\*/g, '<em>$1</em>');
   // text block. `at` is when it arrives (seconds into the scene), `kind` how
   const T = (cls, text, at, kind = 'rise') => `<div class="${cls}" data-t data-at="${at}" data-kind="${kind}">${rich(text)}</div>`;
   const icon = { bad: 'M5 5 19 19M19 5 5 19', good: 'M4 13 10 19 20 6' };
   const mark = (k) => `<svg class="verdict" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="${icon[k]}"/></svg>`;
-  const number = (v, s) => `${s.prefix ?? ''}${v.toLocaleString('en-US', { minimumFractionDigits: s.decimals ?? 0, maximumFractionDigits: s.decimals ?? 0 })}${s.suffix ?? ''}`;
+  const number = (v, s) => `${s.prefix ?? ''}${v.toLocaleString(B.lang, { minimumFractionDigits: s.decimals ?? 0, maximumFractionDigits: s.decimals ?? 0 })}${s.suffix ?? ''}`;
   const title = (s) => (s.title ? T('f2', s.title, 0) : '');
-  const source = (s, at) => T('src', `Source: ${s.source}`, at, 'show');
+  const source = (s, at) => T('src', `${SOURCE}: ${s.source}`, at, 'show');
 
   const draw = {
     hook: (s) => (s.kicker ? T('kicker f4', s.kicker, 0) : '') + T('f1', s.text, 0),
@@ -30,10 +32,10 @@
       + (s.note ? T('f3', s.note, s.step * 2) : ''),
     word: (s) => (s.kicker ? T('kicker f4', s.kicker, 0) : '')
       + `<div class="letters" data-t data-at="0" data-kind="rise">${[...s.word].map((c, i) => ((s.silent ?? []).includes(i) ? `<span class="mute">${esc(c)}<i data-at="${s.step * 0.5}" data-kind="show"></i></span>` : `<span>${esc(c)}</span>`)).join('')}</div>`
-      + T('f2', `say *${s.sounds}*`, s.step) + (s.note ? T('f3', s.note, s.step * 2) : ''),
+      + T('f2', `${SAY} *${s.sounds}*`, s.step) + (s.note ? T('f3', s.note, s.step * 2) : ''),
     bars: (s) => {
       const top = Math.max(...s.bars.map((b) => b.value)) || 1;
-      return title(s) + s.bars.map((b, i) => `<div class="bar" data-at="${i * s.step}" data-kind="rise"><header class="f3"><span data-t>${rich(b.label)}</span><span data-t>${esc(b.show ?? number(b.value, s))}</span></header><div class="track"><i style="width:${(100 * b.value) / top}%" data-at="${i * s.step}" data-kind="wipe"></i></div></div>`).join('') + source(s, (s.bars.length - 1) * s.step + 0.3);
+      return title(s) + s.bars.map((b, i) => `<div class="bar" data-at="${i * s.step}" data-kind="rise"><header class="f3"><span data-t>${rich(b.label)}</span><span data-t>${esc(b.show ?? number(b.value, s))}</span></header><div class="track"><i style="width:${(100 * b.value) / top}%" data-at="${i * s.step}" data-kind="wipe"></i></div></div>`).join('') + source(s, 0);
     },
     chat: (s) => title(s) + s.messages.map((m, i) => T(`bubble f3 ${m.from === 'me' ? 'me' : ''}`, m.text, i * s.step)).join(''),
     code: (s) => title(s) + `<div class="term f4" data-at="0" data-kind="rise"><div class="dots"><i></i><i></i><i></i></div>${s.lines.map((l, i) => `<div class="${l.startsWith('$ ') ? 'cmd' : l.startsWith('ok ') ? 'ok' : ''}" data-t data-at="${i * s.step}" data-kind="show">${esc(l.replace(/^(\$|ok) /, ''))}</div>`).join('')}</div>`,
@@ -149,17 +151,43 @@
     return out;
   };
 
+  // Marker bands and line spacing follow the letters of this text in this font: tails of g and y stay inside
+  // the band, and stacked accents (Vietnamese) do not run into the line above.
+  const pen = document.createElement('canvas').getContext('2d');
+  const letters = () => {
+    for (const e of document.querySelectorAll('[data-t]')) {
+      const css = getComputedStyle(e), size = parseFloat(css.fontSize), marked = e.querySelector('em,b');
+      pen.font = `${css.fontWeight} ${size}px ${css.fontFamily}`;
+      const m = pen.measureText(e.textContent), box = m.fontBoundingBoxAscent + m.fontBoundingBoxDescent, pad = 0.05 * size;
+      const up = m.actualBoundingBoxAscent + pad, down = Math.max(m.actualBoundingBoxDescent, 0.08 * size) + pad;
+      e.style.setProperty('--from', `${Math.max(0, 100 * (m.fontBoundingBoxAscent - up) / box)}%`);
+      e.style.setProperty('--to', `${Math.min(100, 100 * (m.fontBoundingBoxAscent + down) / box)}%`);
+      const needed = (up + down - (marked ? 0 : 2 * pad)) / size + 0.02;
+      if (!e.closest('.big,.letters') && needed > parseFloat(css.lineHeight) / size) e.style.lineHeight = needed.toFixed(3);
+    }
+  };
+
   window.ready = (async () => {
     await document.fonts.ready;
     await Promise.all([...document.images].map((im) => im.decode()));
     // grow scenes with few words, shrink full ones; audit() complains if this makes text too small
+    views.forEach((v) => v.el.classList.add('on'));
+    letters();
+    views.forEach((v) => v.el.classList.remove('on'));
     const most = { hook: 1.5, end: 1.4, stat: 1.45, compare: 1.35, word: 1.7, chat: 1.4, steps: 1.4, list: 1.5 };
     for (const v of views) {
       v.el.classList.add('on');
-      for (let k = most[v.scene.type] ?? 1; k >= 0.6; k -= 0.04) {
-        v.el.style.setProperty('--k', k.toFixed(2));
-        if (fits(v)) break;
-      }
+      const largest = most[v.scene.type] ?? 1;
+      const shrink = (least, good) => {
+        for (let k = largest; k >= least; k -= 0.04) {
+          v.el.style.setProperty('--k', k.toFixed(2));
+          if (good()) return true;
+        }
+        return false;
+      };
+      // two phrases to compare read best on one line each, so try that before letting them wrap
+      const oneLine = () => [...v.body.querySelectorAll('.bad [data-t],.good [data-t]')].every((e) => e.clientHeight < 1.7 * parseFloat(getComputedStyle(e).lineHeight));
+      if (v.scene.type !== 'compare' || !shrink(0.8, () => fits(v) && oneLine())) shrink(0.6, () => fits(v));
       v.el.classList.remove('on');
     }
     window.seek(0);

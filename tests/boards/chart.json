@@ -1,0 +1,4 @@
+{ "preset": "landscape", "theme": "night", "scenes": [
+  { "type": "hook", "text": "The deepest point is deeper than *Everest is high*", "seconds": 3 },
+  { "type": "bars", "title": "Metres from sea level", "bars": [ { "label": "Burj Khalifa", "value": 828 }, { "label": "Mount Everest", "value": 8849 }, { "label": "Challenger Deep", "value": 10935 } ], "source": "NOAA; Survey of Nepal; CTBUH", "say": "A skyscraper, the highest mountain, and the deepest trench.", "seconds": 5 },
+  { "type": "end", "text": "Everest would *disappear*", "action": "with water to spare", "seconds": 2.6 } ] }

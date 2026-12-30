@@ -1,0 +1,5 @@
+{ "preset": "shorts", "theme": "paper", "lang": "vi", "scenes": [
+  { "type": "hook", "kicker": "Tiếng Anh dễ nhầm", "text": "Đừng nói *“I very like”*", "say": "Câu này rất nhiều người Việt nói sai.", "seconds": 3.2 },
+  { "type": "compare", "title": "Nói lại cho đúng", "wrong": "I very like phở", "right": "I really like phở", "note": "“Very” không đứng trước động từ.", "say": "Dùng really, đừng dùng very trước động từ.", "seconds": 4.6 },
+  { "type": "bars", "title": "Số thanh điệu", "bars": [ { "label": "Tiếng Quan Thoại", "value": 4 }, { "label": "Tiếng Thái", "value": 5 }, { "label": "Tiếng Việt (Hà Nội)", "value": 6 } ], "source": "Encyclopaedia Britannica", "say": "Tiếng Việt miền Bắc có sáu thanh điệu.", "seconds": 4.6 },
+  { "type": "end", "text": "Đặt một câu với *really* nhé!", "action": "Viết ở dưới", "seconds": 2.8 } ] }

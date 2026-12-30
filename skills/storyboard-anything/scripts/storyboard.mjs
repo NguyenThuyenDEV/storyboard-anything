@@ -4,15 +4,16 @@ import path from 'node:path';
 import { lint, load, srt, timeline } from './board.mjs';
 import { checkVideo, contactSheet } from './check.mjs';
 import { addSound, renderVideo, withPage, writePage } from './render.mjs';
-import { chromePath, ffmpegPath, hasFfmpeg, mediaSeconds, seek2mp4Path } from './tools.mjs';
+import { chromePath, ffmpegPath, hasFfmpeg, mediaSeconds, seek2mp4Path, SKILL } from './tools.mjs';
 
 const HELP = `storyboard-anything: a storyboard in, a checked video out
 
   storyboard.mjs doctor                      what is installed, what is missing
   storyboard.mjs lint <board.json>           check the text; no browser needed
-  storyboard.mjs preview <board.json>        write a page you can play in a browser
+  storyboard.mjs preview <board.json>        measure the layout and write a page you can play, no video
   storyboard.mjs build <board.json>          video, cover, subtitles, contact sheet, report
   storyboard.mjs check <video.mp4>           check any finished video
+  storyboard.mjs --version
 
   --out <folder>          default: out/<name of the board>
   --renderer <name>       auto (default), chrome or seek2mp4
@@ -20,6 +21,7 @@ const HELP = `storyboard-anything: a storyboard in, a checked video out
 
 Exit code 0: fine. 1: errors were found. 2: wrong usage or a missing program.`;
 
+const INSTALL = { win32: 'run "winget install Gyan.FFmpeg" and open a new terminal', darwin: 'run "brew install ffmpeg"' }[process.platform] ?? 'run "sudo apt install ffmpeg"';
 const args = process.argv.slice(2);
 const option = (name, fallback) => {
   const i = args.indexOf(`--${name}`);
@@ -28,7 +30,10 @@ const option = (name, fallback) => {
 const flag = (name) => args.includes(`--${name}`) && !!args.splice(args.indexOf(`--${name}`), 1);
 
 async function main() {
+  if (flag('version')) return console.log(JSON.parse(fs.readFileSync(path.join(SKILL, 'package.json'), 'utf8')).version);
   const json = flag('json'), renderer = option('renderer', 'auto'), outOption = option('out');
+  const stray = args.find((a) => a.startsWith('--'));
+  if (stray) throw new Error(`unknown option "${stray}"\n\n${HELP}`);
   const [command, file] = args;
   if (!command || command === 'help') return console.log(HELP);
   if (!['auto', 'chrome', 'seek2mp4'].includes(renderer)) throw new Error(`unknown renderer "${renderer}"`);
@@ -49,7 +54,7 @@ async function main() {
     const found = { node: process.version, ffmpeg: hasFfmpeg() ? ffmpegPath() : null, chrome: chromePath() ?? null, seek2mp4: seek2mp4Path() ?? null };
     if (json) console.log(JSON.stringify(found, null, 2));
     else {
-      console.log(`node      ${found.node}\nffmpeg    ${found.ffmpeg ?? 'MISSING: install it, or set FFMPEG_PATH'}\nchrome    ${found.chrome ?? 'MISSING: install Chrome, Edge or Chromium, or set CHROME_PATH'}\nseek2mp4  ${found.seek2mp4 ?? 'not installed (optional, a faster renderer)'}`);
+      console.log(`node      ${found.node}\nffmpeg    ${found.ffmpeg ?? `MISSING: ${INSTALL}, or set FFMPEG_PATH`}\nchrome    ${found.chrome ?? 'MISSING: install Chrome, Edge or Chromium, or set CHROME_PATH'}\nseek2mp4  ${found.seek2mp4 ?? 'not installed (optional, a faster renderer)'}`);
     }
     process.exitCode = found.ffmpeg && found.chrome ? 0 : 2;
     return;
@@ -74,6 +79,12 @@ async function main() {
   const timed = timeline(board, voiceSeconds);
   writePage(timed, at('page.html'));
   if (command === 'preview') {
+    if (chromePath()) {
+      await withPage(at('page.html'), timed.format, async (page) => {
+        problems.push(...(await page.evaluate(() => window.audit())));
+        await page.screenshot({ path: at('cover.png') });
+      });
+    } else problems.push({ level: 'warning', scene: null, message: 'layout not measured: Chrome, Edge or Chromium not found' });
     say(`Open ${at('page.html')}?play in a browser (${timed.duration.toFixed(1)} s).`);
     return finish(problems, { page: at('page.html') });
   }
@@ -90,14 +101,14 @@ async function main() {
   const sound = await addSound(timed, silent, video);
   if (sound) fs.rmSync(silent);
   else fs.renameSync(silent, video);
-  const { facts, problems: found } = await checkVideo(video, { ...timed.format, seconds: timed.duration });
+  const { facts, problems: found } = await checkVideo(video, { ...timed.format, seconds: timed.duration, sound });
   problems.push(...found);
   await contactSheet(video, at('sheet.jpg'), timed.duration);
   if (timed.scenes.some((s) => s.captions.length)) fs.writeFileSync(at('captions.srt'), srt(timed));
   const sources = timed.scenes.flatMap((s) => [s.source, s.credit]).concat(timed.credits ?? []).filter(Boolean);
   if (sources.length) fs.writeFileSync(at('credits.txt'), [...new Set(sources)].join('\n') + '\n');
   fs.writeFileSync(at('report.json'), JSON.stringify({ facts, problems, renderer: used }, null, 2));
-  say(`${video}\n${facts.width}x${facts.height}, ${facts.seconds} s, ${used}`);
+  say(`${video}\n${facts.width}x${facts.height}, ${facts.seconds} s, ${used}${sound ? '' : '\nSilent: add a "voice" file to each scene, or "music", for sound.'}`);
   finish(problems, { video, facts, renderer: used });
 }
 

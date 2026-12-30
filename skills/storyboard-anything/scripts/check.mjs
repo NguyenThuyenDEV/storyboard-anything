@@ -1,4 +1,5 @@
 // Looks at a finished video file the way a careful editor would. Works on any video, not only ours.
+import fs from 'node:fs';
 import { ffmpeg } from './tools.mjs';
 
 const W = 72, H = 128;
@@ -43,7 +44,10 @@ export function studyFrames(gray, fps) {
 export async function checkVideo(file, expect = {}) {
   const problems = [];
   const add = (level, message) => problems.push({ level, scene: null, message });
-  const probe = await ffmpeg(['-i', file, '-map', '0:v:0', '-c', 'copy', '-f', 'null', '-']);
+  if (!fs.existsSync(file)) throw new Error(`${file}: file not found`);
+  const probe = await ffmpeg(['-i', file, '-map', '0:v:0', '-c', 'copy', '-f', 'null', '-']).catch((e) => {
+    throw new Error(/cannot run/.test(e.message) ? e.message : `${file}: no video in this file, or it is damaged`);
+  });
   const video = probe.stderr.split('\n').find((l) => /Stream #0.*Video:/.test(l)) ?? '';
   const [, width, height] = (video.match(/ (\d{2,5})x(\d{2,5})/) ?? []).map(Number);
   const fps = +(video.match(/([\d.]+) fps/)?.[1] ?? 30);

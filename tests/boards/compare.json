@@ -1,0 +1,5 @@
+{ "preset": "square", "theme": "paper", "scenes": [
+  { "type": "hook", "text": "Stop saying *very tired*", "seconds": 2.4 },
+  { "type": "compare", "title": "Say this instead", "wrong": "I am very tired", "right": "I am exhausted", "note": "One strong word beats two weak ones.", "say": "Not very tired. Exhausted.", "seconds": 4 },
+  { "type": "compare", "title": "And this", "wrong": "very cold", "right": "freezing", "say": "Not very cold. Freezing.", "seconds": 3.6 },
+  { "type": "end", "text": "What about *very big?*", "seconds": 2.4 } ] }

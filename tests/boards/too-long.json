@@ -1,0 +1,2 @@
+{ "preset": "shorts", "scenes": [ { "type": "hook", "text": "Read this quickly" },
+  { "type": "list", "items": ["Donaudampfschifffahrtselektrizitätenhauptbetriebswerkbauunterbeamtengesellschaft", "Short one"], "seconds": 4 } ] }

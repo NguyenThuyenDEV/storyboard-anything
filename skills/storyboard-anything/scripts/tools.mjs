@@ -39,7 +39,7 @@ export function run(cmd, args, { input, binary } = {}) {
     const out = [], err = [];
     p.stdout.on('data', (d) => out.push(d));
     p.stderr.on('data', (d) => err.push(d));
-    p.on('error', (e) => reject(new Error(e.code === 'ENOENT' ? `cannot run ${cmd}: not found` : e.message)));
+    p.on('error', (e) => reject(new Error(e.code === 'ENOENT' ? `cannot run ${cmd}: not found. Run "storyboard.mjs doctor" to see how to install it` : e.message)));
     p.on('close', (code) => {
       const stderr = Buffer.concat(err).toString();
       if (code) return reject(new Error(`${path.basename(cmd)} failed (${code}): ${stderr.trim().split('\n').slice(-4).join('\n')}`));

@@ -17,8 +17,8 @@ html,body{height:100%;overflow:hidden;background:var(--bg)}
 .f4{font-size:calc(42*var(--u)*var(--k));font-weight:600}
 [data-t]{text-wrap:balance}
 .art{position:absolute;pointer-events:none;color:var(--soft)}.pop .art{color:#0000001f}
-/* a marker band that stays inside its own line, so tight lines never cover each other */
-em{font-style:normal;color:var(--on);--m:var(--accent);background:linear-gradient(transparent 19%,var(--m) 19%,var(--m) 91%,transparent 91%);padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+/* a marker band that stays inside its own line; runtime.js measures --from and --to on the real letters */
+em{font-style:normal;color:var(--on);--m:var(--accent);background:linear-gradient(transparent var(--from),var(--m) var(--from),var(--m) var(--to),transparent var(--to));padding:0 .12em;box-decoration-break:clone;-webkit-box-decoration-break:clone}
 .pop em{--m:var(--on);color:var(--accent)}
 .card em,.bubble em{color:var(--on);--m:var(--accent)}
 .kicker{align-self:flex-start;border:calc(5*var(--u)) solid;border-radius:99em;padding:.22em .7em}
@@ -31,7 +31,7 @@ em{font-style:normal;color:var(--on);--m:var(--accent);background:linear-gradien
 .src{font-size:calc(38*var(--u));font-weight:600}
 .verdict{flex:none;width:calc(84*var(--u)*var(--k));height:calc(84*var(--u)*var(--k))}
 .bad .verdict{color:var(--bad)}.good .verdict{color:var(--good)}
-.struck.done{text-decoration:line-through;text-decoration-thickness:.1em;text-decoration-color:var(--bad)}
+.struck.done{text-decoration:line-through;text-decoration-thickness:.07em;text-decoration-color:var(--bad)}
 .letters{font-size:calc(270*var(--u)*var(--k));font-weight:900;line-height:1;letter-spacing:-.03em;white-space:nowrap}
 .letters span{position:relative;display:inline-block}.letters .mute{color:color-mix(in srgb,currentColor 34%,transparent)}
 .letters .mute i{position:absolute;left:-6%;right:-6%;top:54%;height:.075em;background:var(--accent);border-radius:1em;transform:rotate(-14deg)}
@@ -48,4 +48,4 @@ em{font-style:normal;color:var(--on);--m:var(--accent);background:linear-gradien
 .pop .cta{background:var(--on);color:var(--accent)}
 .caption{position:absolute;left:var(--side);right:var(--side);bottom:var(--bottom);height:var(--cap);display:flex;align-items:center;justify-content:center;text-align:center;font-size:calc(64*var(--u));font-weight:800;line-height:1.2}
 .caption p{display:none;padding:0 .12em}.caption p.on{display:block}.caption b{font-weight:800;padding:0 .1em;margin:0 -.1em;border-radius:.14em}
-.caption b.now{background:var(--ink);color:var(--bg)}.pop .caption b.now{background:var(--on);color:var(--accent)}
+.caption b.now{--m:var(--ink);color:var(--bg);background:linear-gradient(transparent var(--from),var(--m) var(--from),var(--m) var(--to),transparent var(--to))}.pop .caption b.now{--m:var(--on);color:var(--accent)}

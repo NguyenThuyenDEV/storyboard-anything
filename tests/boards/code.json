@@ -1,0 +1,5 @@
+{ "preset": "portrait", "theme": "night", "scenes": [
+  { "type": "hook", "text": "Undo a commit, *keep the work*", "seconds": 2.4 },
+  { "type": "code", "title": "One line", "lines": ["$ git reset --soft HEAD~1", "$ git status", "ok Changes to be committed:", "  modified: src/app/components/very-long-name.tsx"], "say": "Soft keeps every change.", "seconds": 4.4 },
+  { "type": "steps", "title": "Then", "items": ["Fix the file", "Commit again"], "seconds": 3 },
+  { "type": "end", "text": "Not after you *pushed*", "seconds": 2.4 } ] }

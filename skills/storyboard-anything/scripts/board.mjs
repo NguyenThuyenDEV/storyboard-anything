@@ -29,9 +29,14 @@ export const SCENES = {
   image: [['src', 'credit'], () => 2],
   end: [['text'], () => 2],
 };
+// Every field a scene can have, so that a misspelled one is noticed. The first list is for any scene.
+const ANY = ['type', 'say', 'voice', 'seconds', 'pop', 'source'];
+const EXTRA = { hook: ['kicker'], stat: ['prefix', 'suffix', 'decimals'], list: ['title'], steps: ['title'], compare: ['title', 'note'], word: ['silent', 'note', 'kicker'], bars: ['title', 'suffix', 'prefix', 'decimals'], chat: ['title'], code: ['title'], image: ['title', 'text', 'box'], end: ['action'] };
+const TOP = ['preset', 'theme', 'font', 'lang', 'fps', 'music', 'musicVolume', 'credits', 'scenes', 'dir', 'name'];
+const TEXTS = ['text', 'kicker', 'title', 'label', 'wrong', 'right', 'note', 'action', 'word', 'sounds', 'source', 'credit', 'say', 'src', 'voice', 'prefix', 'suffix'];
 // "87%", "90 percent", "9 out of 10", "1 in 3": claims about the world, not counts of things on screen
 const COUNT = '(?:\\d+|one|two|three|four|five|six|seven|eight|nine|ten)';
-const STATISTIC = new RegExp(`\\d[\\d.,]*\\s?%|\\S+\\s+(?:percent|per cent|phần trăm|por ciento|pour cent)|\\b${COUNT} out of ${COUNT}\\b|\\b\\d+ in \\d+\\b`, 'i');
+const STATISTIC = new RegExp(`\\d[\\d.,]*\\s?%|\\S+\\s+(?:percent|per cent|pct|phần trăm|por ciento|pour cent|por cento|prozent|persen)|\\b${COUNT} (?:out of|trên) ${COUNT}\\b|\\bcứ ${COUNT} người|\\b\\d+ of 10{1,3}\\b|\\b${COUNT} in (?!one\\b|1\\b)${COUNT}\\b`, 'i');
 const LIMITS = { items: 6, bars: 6, messages: 5, lines: 8 };
 const words = (s) => (s || '').replaceAll('*', '').split(/\s+/).filter(Boolean);
 const MAX_RATE = 3.4; // spoken words per second a caption can still be read at
@@ -49,6 +54,29 @@ export function load(file) {
   return { ...board, dir: path.dirname(path.resolve(file)), name: path.basename(file).replace(/(\.storyboard)?\.json$/, '') };
 }
 
+/** The language code if this machine knows it, otherwise undefined. */
+function language(code) {
+  try {
+    return Intl.NumberFormat.supportedLocalesOf(code)[0];
+  } catch {
+    return undefined;
+  }
+}
+
+/** Are the values of a scene of the kind the drawing code expects? */
+function shape(s, add) {
+  if (!s || typeof s !== 'object' || Array.isArray(s)) return add('error', 'a scene must look like { "type": "hook", "text": "..." }');
+  if (!SCENES[s.type]) return add('error', `unknown type "${s.type}". Use one of: ${Object.keys(SCENES).join(', ')}`);
+  for (const f of TEXTS) if (s[f] !== undefined && typeof s[f] !== 'string') add('error', `"${f}" must be text in quotes`);
+  for (const f of ['items', 'lines']) if (Array.isArray(s[f]) && s[f].some((x) => typeof x !== 'string' || !x.trim())) add('error', `every entry of "${f}" must be text in quotes`);
+  if (Array.isArray(s.messages) && s.messages.some((m) => typeof m?.text !== 'string' || !['me', 'them'].includes(m.from))) add('error', 'every message must look like { "from": "me" or "them", "text": "..." }');
+  if (s.seconds !== undefined && !(typeof s.seconds === 'number' && s.seconds >= 0.5 && s.seconds <= 60)) add('error', '"seconds" must be a number between 0.5 and 60, without quotes');
+  if (s.silent !== undefined && !(Array.isArray(s.silent) && s.silent.every((n) => Number.isInteger(n) && n >= 0 && n < [...String(s.word ?? '')].length))) add('error', '"silent" must be a list of letter positions in "word", counted from 0');
+  if (s.box !== undefined && !(Array.isArray(s.box) && s.box.length === 4 && s.box.every((n) => typeof n === 'number' && n >= 0 && n <= 100))) add('error', '"box" must be [left, top, width, height] in percent');
+  const known = [...ANY, ...SCENES[s.type][0], ...EXTRA[s.type]];
+  for (const f of Object.keys(s).filter((k) => !known.includes(k))) add('warning', `"${f}" does nothing in "${s.type}". Known: ${known.slice(1).join(', ')}`);
+}
+
 /** Problems that can be seen without rendering. level is 'error' (stops the build) or 'warning'. */
 export function lint(board) {
   const out = [];
@@ -57,14 +85,18 @@ export function lint(board) {
   if (!preset) add('error', null, `unknown preset "${board.preset}". Use one of: ${Object.keys(PRESETS).join(', ')}`);
   if (board.theme && !THEMES.includes(board.theme)) add('error', null, `unknown theme "${board.theme}". Use one of: ${THEMES.join(', ')}`);
   if (!Array.isArray(board.scenes) || !board.scenes.length) {
-    add('error', null, 'no scenes');
+    add('error', null, 'no scenes: the file needs { "scenes": [ ... ] } with at least one scene');
     return out;
   }
+  if (board.lang !== undefined && !language(board.lang)) add('error', null, `unknown "lang" ${JSON.stringify(board.lang)}. Use a code such as "en", "vi" or "pt-BR"`);
+  if (board.fps !== undefined && !(board.fps >= 10 && board.fps <= 60)) add('error', null, '"fps" must be a number from 10 to 60');
+  for (const f of Object.keys(board).filter((k) => !TOP.includes(k))) add('warning', null, `"${f}" is not a field of a storyboard and does nothing. Known: ${TOP.slice(0, -2).join(', ')}`);
+  board.scenes.forEach((s, i) => shape(s, (level, message) => add(level, i + 1, message)));
+  if (out.some((p) => p.level === 'error')) return out; // the rules below need the right kinds of values
   const exists = (f) => fs.existsSync(path.resolve(board.dir ?? '.', f));
   if (board.scenes[0].type !== 'hook') add('warning', 1, 'the first scene is not a hook; the opening frame decides whether people stay');
   board.scenes.forEach((s, i) => {
     const n = i + 1;
-    if (!SCENES[s.type]) return add('error', n, `unknown type "${s.type}". Use one of: ${Object.keys(SCENES).join(', ')}`);
     const missing = SCENES[s.type][0].filter((f) => s[f] === undefined || s[f] === '' || s[f]?.length === 0);
     for (const f of missing) {
       add('error', n, f === 'source' ? 'a number needs a "source": who published it' : f === 'credit' ? 'an image needs a "credit": where it is from and its licence' : `"${s.type}" needs "${f}"`);
@@ -80,7 +112,6 @@ export function lint(board) {
     if (s.type === 'hook' && words(s.text).length > 12) add('warning', n, `hook has ${words(s.text).length} words; aim for 12 or fewer`);
     if (s.type === 'image' && s.src && !exists(s.src)) add('error', n, `image not found: ${s.src}`);
     if (s.voice && !exists(s.voice)) add('error', n, `voice file not found: ${s.voice}`);
-    if (s.seconds !== undefined && !(s.seconds >= 0.5 && s.seconds <= 60)) add('error', n, '"seconds" must be between 0.5 and 60');
   });
   if (board.music) {
     if (!exists(board.music)) add('error', null, `music file not found: ${board.music}`);
@@ -113,7 +144,9 @@ export function timeline(board, voiceSeconds = []) {
     start = Math.round((start + duration) * fps) / fps;
     return scene;
   });
-  return { ...board, fps, preset: board.preset ?? 'shorts', theme: board.theme ?? 'paper', format: PRESETS[board.preset ?? 'shorts'], scenes, duration: start };
+  // letters only Vietnamese uses: its numbers and labels differ from English
+  const lang = board.lang ?? (/[đơưạ-ỹ]/i.test(JSON.stringify(scenes)) ? 'vi' : 'en');
+  return { ...board, lang, fps, preset: board.preset ?? 'shorts', theme: board.theme ?? 'paper', format: PRESETS[board.preset ?? 'shorts'], scenes, duration: start };
 }
 
 const MAX_CAPTION = 34; // letters shown at once

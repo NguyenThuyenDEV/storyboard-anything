@@ -5,6 +5,7 @@ import path from 'node:path';
 import { test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import { captions, lint, load, PRESETS, SCENES, srt, THEMES, timeline } from '../skills/storyboard-anything/scripts/board.mjs';
+import { notes, problems } from '../tools/version.mjs';
 import { studyFrames } from '../skills/storyboard-anything/scripts/check.mjs';
 
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
@@ -30,12 +31,12 @@ test('a number without a source is refused', () => {
 });
 
 test('a statistic in any text is refused without a source', () => {
-  for (const text of ['87% of people brush wrong', '9 out of 10 dentists', 'About 90 percent fail', 'Eighty-seven percent brush wrong', '87 phần trăm người đánh răng sai', 'Nine out of ten people', '1 in 3 people']) {
+  for (const text of ['87% of people brush wrong', '9 out of 10 dentists', 'About 90 percent fail', 'Eighty-seven percent brush wrong', '87 phần trăm người đánh răng sai', 'Nine out of ten people', '1 in 3 people', '9 trên 10 người nói sai', 'Cứ 10 người thì 9 người sai', '90 Prozent', '7 of 10 people', 'Three in four workers', '73 pct of workers']) {
     assert.match(errors([{ type: 'hook', text }]), /is a statistic and needs a "source"/, text);
     assert.equal(errors([{ type: 'hook', text, source: 'A real publisher' }]), '', text);
   }
   assert.match(errors([{ ...hook, say: 'Eighty is 80% of a hundred.' }]), /"80%" is a statistic/);
-  assert.equal(errors([{ type: 'hook', text: '3 words you read wrong in 2026' }]), '');
+  assert.equal(errors([{ type: 'hook', text: '3 words you read wrong in 2026, step 2 of 3, a two in one pan' }]), '');
 });
 
 test('pictures and music need credit', () => {
@@ -51,6 +52,35 @@ test('mistakes are named with the scene and the fix', () => {
   assert.match(errors([hook], { preset: 'vine' }), /unknown preset/);
   assert.match(errors([]), /no scenes/);
   assert.equal(lint({ scenes: [{ type: 'end', text: 'x' }] })[0].level, 'warning');
+});
+
+test('values of the wrong kind are explained, never a JavaScript error', () => {
+  const cases = [
+    [[null], /a scene must look like/], [['x'], /a scene must look like/],
+    [[{ type: 'hook', text: 2026 }], /"text" must be text in quotes/],
+    [[{ ...hook, say: 5 }], /"say" must be text in quotes/],
+    [[{ ...hook, seconds: '3' }], /without quotes/],
+    [[hook, { type: 'list', items: [1, 2] }], /every entry of "items"/],
+    [[hook, { type: 'code', lines: [{}] }], /every entry of "lines"/],
+    [[hook, { type: 'chat', messages: ['hi'] }], /every message must look like/],
+    [[hook, { type: 'word', word: 'knock', sounds: 'nok', silent: [9] }], /"silent" must be/],
+  ];
+  for (const [scenes, wanted] of cases) assert.match(errors(scenes), wanted, JSON.stringify(scenes));
+  assert.match(errors([hook], { fps: 0 }), /"fps" must be/);
+  assert.match(errors([hook], { lang: 'not a language' }), /unknown "lang"/);
+  assert.match(errors({ type: 'hook' }), /no scenes/);
+});
+
+test('a misspelled field is pointed out', () => {
+  const found = lint({ presets: 'square', scenes: [{ ...hook, duration: 9 }] });
+  assert.ok(found.every((p) => p.level === 'warning'));
+  assert.match(found.map((p) => p.message).join(' | '), /"presets" is not a field.*"duration" does nothing in "hook"/);
+});
+
+test('Vietnamese is recognised, and lang wins when it is given', () => {
+  assert.equal(timeline({ scenes: [{ type: 'hook', text: 'Đừng nói thế' }] }).lang, 'vi');
+  assert.equal(timeline({ scenes: [{ type: 'hook', text: 'Café crème' }] }).lang, 'en');
+  assert.equal(timeline({ lang: 'fr', scenes: [hook] }).lang, 'fr');
 });
 
 test('speech that is too fast is refused', () => {
@@ -125,8 +155,22 @@ test('SKILL.md follows the Agent Skills format', () => {
   assert.ok(description.length <= 1024);
   assert.ok(!description.includes(': '), 'an unquoted colon breaks YAML');
   assert.ok(text.split('\n').length < 500);
+  assert.equal(fs.readFileSync(path.join(skill, 'LICENSE'), 'utf8'), fs.readFileSync(path.join(root, 'LICENSE'), 'utf8'));
   for (const file of ['SKILL.md', ...fs.readdirSync(path.join(skill, 'references')).map((f) => `references/${f}`)]) {
     const body = fs.readFileSync(path.join(skill, file), 'utf8');
     for (const [, target] of body.matchAll(/\]\((?!https?:|#)([^)]+)\)/g)) assert.ok(fs.existsSync(path.join(skill, path.dirname(file), target)), `${file}: ${target}`);
+  }
+});
+
+test('one version number everywhere, with a changelog entry', () => {
+  const { version, out } = problems();
+  assert.deepEqual(out, []);
+  assert.match(problems('v0.0.1').out.join(), /does not match/);
+  assert.ok(!notes(version).includes('## ['));
+});
+
+test('links between documents exist', () => {
+  for (const doc of fs.readdirSync(root).filter((f) => f.endsWith('.md'))) {
+    for (const [, target] of fs.readFileSync(path.join(root, doc), 'utf8').matchAll(/\]\((?!https?:|#)([^)#]+)/g)) assert.ok(fs.existsSync(path.join(root, target)), `${doc}: ${target}`);
   }
 });

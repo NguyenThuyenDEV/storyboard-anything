@@ -18,7 +18,7 @@
 | `preset` | `shorts` | `shorts`, `tiktok`, `reels` (1080x1920), `portrait` (1080x1350), `square` (1080x1080), `landscape` (1920x1080) |
 | `theme` | `paper` | `paper`, `night`, `mint`, `grape` |
 | `font` | system font | name of a font installed on this machine |
-| `lang` | `en` | language code |
+| `lang` | `vi` for text with Vietnamese letters, else `en` | language code such as `pt-BR`. Sets number format (8,849 or 8.849), and "Source" and "say" in English, Vietnamese, Spanish, French, German, Portuguese and Indonesian |
 | `fps` | 30 | |
 | `music`, `musicVolume` | none | path to a file; needs `credits` |
 | `credits` | none | list of lines, written to `credits.txt` |

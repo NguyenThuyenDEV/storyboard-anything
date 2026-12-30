@@ -4,7 +4,7 @@ description: Writes storyboards and turns them into short explainer videos - ver
 license: MIT
 compatibility: Node 22.12+, ffmpeg, and Chrome, Edge or Chromium. One npm package (puppeteer-core). Optional faster renderer seek2mp4.
 metadata:
-  version: "0.1.0"
+  version: "1.0.0"
 ---
 
 # Storyboard to video
@@ -24,7 +24,10 @@ The commands below shorten that path to `storyboard.mjs`. If `doctor` reports so
 ## Make a video
 
 1. **Agree on one point.** One video, one thing the viewer can repeat afterwards. Ask for the platform and language if unclear.
-2. **Collect facts.** Every number needs who published it. Any scene can carry a `source`, which is shown on screen. If you cannot find one, leave the number out. Do not invent statistics for the opening.
+2. **Collect facts.** Every number about the world needs who published it. Any scene can carry a `source`, which is shown on screen. The lint finds charts, percentages and "3 in 10"; other numbers, such as a temperature, are yours to check.
+   - The person gave a number without a source: ask who published it. Meanwhile build a draft without the number, and say so.
+   - The person's own numbers: name them and the date, for example "our own count, December 2026".
+   - Never write a source you have not seen, and do not invent statistics for the opening.
 3. **Write the storyboard** using [references/storyboard-format.md](references/storyboard-format.md) and [references/writing.md](references/writing.md). Four to seven scenes suit 15-40 seconds. Start from [assets/example.json](assets/example.json). The video is silent unless you add a `voice` file: `say` only makes captions.
 4. **Lint** until clean:
 
@@ -37,7 +40,7 @@ The commands below shorten that path to `storyboard.mjs`. If `doctor` reports so
    node storyboard.mjs build board.json --out out/my-video
    ```
 
-   Exit code 1 means errors were found. When the layout is the problem no video is written. Fix the storyboard; do not work around the check.
+   Exit code 1 means errors were found. When the layout is the problem no video is written. Fix the storyboard: no check has an off switch. `preview` instead of `build` measures the layout in about two seconds, without a video.
 6. **Look at `sheet.jpg` yourself.** The checks catch unreadable frames, not dull or wrong ones. Ask: would someone with the sound off understand this? Is any claim missing its source?
 7. **Show the person** the video, `sheet.jpg` and any warnings. They decide and publish it themselves.
 

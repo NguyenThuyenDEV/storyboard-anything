@@ -1,0 +1,5 @@
+{ "preset": "shorts", "theme": "grape", "scenes": [
+  { "type": "hook", "kicker": "Quiz", "text": "Which planet has the *shortest* day?", "say": "Which planet has the shortest day?", "seconds": 3 },
+  { "type": "list", "title": "Pick one", "items": ["A. Mercury", "B. Jupiter", "C. Earth"], "say": "Mercury, Jupiter or Earth? You have three seconds.", "seconds": 4.5 },
+  { "type": "stat", "value": 9.9, "decimals": 1, "suffix": " h", "label": "One day on Jupiter", "source": "NASA Science", "say": "Jupiter. It turns once in about ten hours.", "seconds": 4 },
+  { "type": "end", "text": "Did you get it *right?*", "action": "A, B or C?", "seconds": 2.6 } ] }
