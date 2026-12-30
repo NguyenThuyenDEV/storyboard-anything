@@ -1,0 +1,14 @@
+name: It does not run
+description: An error, a crash, or a check that is wrong / Không chạy được, hoặc báo lỗi sai
+labels: [bug]
+body:
+  - type: textarea
+    attributes: { label: Command and full output, render: text }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Output of "storyboard.mjs doctor", render: text }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Storyboard, render: json }
+  - type: input
+    attributes: { label: Operating system }

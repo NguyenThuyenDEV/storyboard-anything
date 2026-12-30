@@ -1,0 +1,39 @@
+name: release
+# Push a tag such as v1.2.3. The tests run again before anything is published.
+on:
+  push:
+    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+permissions:
+  contents: read
+jobs:
+  test:
+    uses: ./.github/workflows/test.yml
+  release:
+    needs: test
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    permissions:
+      contents: write # only here: to create the release
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: node tools/version.mjs check "$TAG"
+      - name: Package the command line tool and the skill folder
+        run: |
+          mkdir dist
+          npm pack ./skills/storyboard-anything --pack-destination dist
+          (cd skills && zip -qr "../dist/storyboard-anything-skill-${TAG#v}.zip" storyboard-anything -x '*/node_modules/*')
+      - name: Build the example video with the package people will download
+        run: |
+          npm install --prefix "$RUNNER_TEMP/try" "./dist/storyboard-anything-${TAG#v}.tgz"
+          "$RUNNER_TEMP/try/node_modules/.bin/storyboard" build examples/silent-k.json --out example
+          cp example/video.mp4 dist/example-silent-k.mp4
+      - run: node tools/version.mjs notes "$TAG" > notes.md
+      - run: gh release create "$TAG" dist/* --verify-tag --title "$TAG" --notes-file notes.md
+        env:
+          GH_TOKEN: ${{ github.token }}

@@ -1,0 +1,32 @@
+name: daily
+# New versions of Chrome, ffmpeg and fonts can change the pictures. This builds two videos to look at.
+on:
+  schedule:
+    - cron: "37 23 * * *" # 06:37 in Vietnam
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: sudo apt-get update -q && sudo apt-get install -yq ffmpeg
+      - run: npm ci
+        working-directory: skills/storyboard-anything
+      - run: node --test tests/*.test.mjs
+      - run: node skills/storyboard-anything/scripts/storyboard.mjs build examples/planet-sizes.json
+      - run: node skills/storyboard-anything/scripts/storyboard.mjs build tests/boards/vietnamese.json
+      - uses: actions/upload-artifact@v7
+        with:
+          name: example-videos
+          path: |
+            out/*/video.mp4
+            out/*/sheet.jpg
+            out/*/report.json
+          if-no-files-found: error
+          retention-days: 14

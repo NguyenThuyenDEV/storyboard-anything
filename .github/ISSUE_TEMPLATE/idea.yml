@@ -1,0 +1,9 @@
+name: Scene, theme or margin
+description: A scene type you miss, or margins you measured on a phone
+labels: [idea]
+body:
+  - type: textarea
+    attributes: { label: What should the viewer see }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: "For margins: platform, device, date, covered area in pixels of 1080x1920" }

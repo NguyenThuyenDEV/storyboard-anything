@@ -1,0 +1,12 @@
+name: It passed the checks and still looks broken
+description: The most valuable report / Qua được kiểm tra nhưng hình vẫn xấu hoặc khó đọc
+labels: [check-missed-it]
+body:
+  - type: textarea
+    attributes: { label: Storyboard, description: "The JSON, or the one scene that goes wrong", render: json }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: What it looks like, description: "Drop a frame or sheet.jpg here" }
+    validations: { required: true }
+  - type: textarea
+    attributes: { label: Output of "storyboard.mjs doctor", render: text }

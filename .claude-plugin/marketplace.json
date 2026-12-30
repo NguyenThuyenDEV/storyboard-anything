@@ -1,7 +1,11 @@
 {
   "name": "storyboard-anything",
-  "description": "A skill for making and checking short explainer videos.",
-  "owner": { "name": "storyboard-anything contributors" },
+  "owner": {
+    "name": "storyboard-anything contributors"
+  },
+  "metadata": {
+    "description": "A skill for making and checking short explainer videos."
+  },
   "plugins": [
     {
       "name": "storyboard-anything",

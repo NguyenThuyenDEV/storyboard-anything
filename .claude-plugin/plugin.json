@@ -1,6 +1,6 @@
 {
   "name": "storyboard-anything",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Turn a storyboard file into a short explainer video that has been checked for unreadable text, flashes, sound level and missing sources.",
   "author": { "name": "storyboard-anything contributors" },
   "license": "MIT",

@@ -20,3 +20,6 @@ Working on the repository:
 - The skill folder must work when copied on its own.
 - After changing the `description` or a workflow step, try the prompts in `evals/` with an agent that has not seen the repository, and update `evals/RESULTS.md`.
 - Never weaken a check to make an example pass.
+- A new kind of storyboard goes into `tests/boards` with its expected result in `tests/boards.test.mjs`.
+- `node tools/version.mjs check` must pass: one version number in every file, with a `CHANGELOG.md` entry. Release steps are in `CONTRIBUTING.md`; a published tag never moves.
+- Pick work from `ROADMAP.md`.
