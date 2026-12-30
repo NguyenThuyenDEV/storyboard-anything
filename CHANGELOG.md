@@ -21,7 +21,7 @@ First tagged release. The first commit, on 29 December 2026, was marked 0.1.0 an
 ### Changed
 
 - The two phrases of a `compare` scene stay on one line each when they fit, and the strike-through is thinner.
-- The source of a chart is on screen from the first bar, not only after the last.
+- The source of a chart is on screen from the first bar, not only after the last. `preview` and `build` also report a bar that crosses text.
 - A silent video is announced in one line instead of a warning on every build.
 
 ### Fixed

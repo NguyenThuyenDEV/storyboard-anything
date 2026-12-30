@@ -78,7 +78,7 @@
       state.push(q);
       if (p.kind === 'mark') { p.el.classList.toggle('done', q >= 0); continue; }
       p.el.style.visibility = q < 0 ? 'hidden' : 'visible';
-      if (p.kind === 'rise') p.el.style.transform = q === 1 ? 'none' : `translateY(${70 * unit * (1 - e)}px)`;
+      if (p.kind === 'rise') p.el.style.transform = q === 1 ? 'none' : `translateY(${(p.at > 0 && p.el.className === 'bar' ? 16 : 70) * unit * (1 - e)}px)`;
       if (p.kind === 'wipe') p.el.style.transform = `scaleX(${e})`;
       if (p.kind === 'count') p.el.textContent = number(q === 1 ? v.scene.value : v.scene.value * e, v.scene);
     }
@@ -135,7 +135,7 @@
       const crossed = new Set();
       for (const time of times) {
         window.seek(v.scene.start + Math.min(time, v.scene.duration - 0.01));
-        const boxes = [...v.el.querySelectorAll('[data-t]')].filter((e) => e.offsetParent && getComputedStyle(e).visibility === 'visible' && e.textContent.trim()).map((e) => ({ e, r: ink(e), name: e.textContent.trim().slice(0, 24) }));
+        const boxes = [...v.el.querySelectorAll('[data-t],.track')].filter((e) => e.offsetParent && getComputedStyle(e).visibility === 'visible' && (e.className === 'track' || e.textContent.trim())).map((e) => (e.className === 'track' ? { e, r: e.getBoundingClientRect(), name: 'a bar' } : { e, r: ink(e), name: e.textContent.trim().slice(0, 24) }));
         boxes.forEach((p, a) => boxes.slice(a + 1).forEach((q) => {
           if (p.e.contains(q.e) || q.e.contains(p.e)) return;
           const w = Math.min(p.r.right, q.r.right) - Math.max(p.r.left, q.r.left), h = Math.min(p.r.bottom, q.r.bottom) - Math.max(p.r.top, q.r.top);
